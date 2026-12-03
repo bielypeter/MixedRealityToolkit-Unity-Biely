@@ -1537,6 +1537,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &151723627
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2499,6 +2500,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &274020464
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2775,6 +2777,7 @@ MonoBehaviour:
   outlineThickness: 2
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &366038289
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2846,6 +2849,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &369404129
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3168,10 +3172,10 @@ MonoBehaviour:
   turnSpeed: 45
   rotation: 0
   gazeInteractor: {fileID: 0}
-  engageDwell: 0.4
+  engageDwell: 0.2
   confirmDwell: 0
-  lockDwell: 0.35
-  stopDwell: 0.4
+  lockDwell: 0.2
+  stopDwell: 0
   releaseDelay: 0.2
   lockRevealDuration: 0
   lockFadeSpeed: 8
@@ -3552,6 +3556,7 @@ MonoBehaviour:
   outlineThickness: 1.5
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &450119727
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4573,6 +4578,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &597435997
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4924,6 +4930,7 @@ MonoBehaviour:
   outlineThickness: 2
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &644357775
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5342,6 +5349,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &717393423
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6649,6 +6657,7 @@ MonoBehaviour:
   outlineThickness: 1.5
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &860920574
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7401,6 +7410,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &949369987
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7937,6 +7947,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &966764023
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8384,6 +8395,7 @@ MonoBehaviour:
   outlineThickness: 1.5
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1027592241
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8440,6 +8452,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1074164717
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8778,6 +8791,7 @@ MonoBehaviour:
   outlineThickness: 1.5
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1126583600
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9261,6 +9275,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1203363270
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10684,6 +10699,7 @@ MonoBehaviour:
   outlineThickness: 2
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1271166584
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11338,6 +11354,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1301644147
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13134,7 +13151,11 @@ MonoBehaviour:
   disableBleWhileSimulating: 1
   recordSession: 1
   overrideEyeHeight: 1
-  seatedEyeHeight: 1.2
+  seatedEyeHeight: 1.6
+  seatUserOnStart: 1
+  pinEyeHeight: 1
+  panelAtEyeHeight: 1
+  panelDropBelowEye: 0.2
   panel: {fileID: 0}
   keepPanelScenePose: 1
   forceOpaqueCamera: 1
@@ -13417,6 +13438,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1484232408
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13488,6 +13510,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1520550892
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13559,6 +13582,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1531918396
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13824,6 +13848,7 @@ MonoBehaviour:
   outlineThickness: 1.5
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1612189831
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13893,6 +13918,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1620041537
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15410,7 +15436,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1745866512}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.55}
+  m_LocalPosition: {x: 0, y: 0, z: 0.6}
   m_LocalScale: {x: 0.001, y: 0.001, z: 0.001}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -15420,7 +15446,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 1.2}
+  m_AnchoredPosition: {x: 0, y: 1.3}
   m_SizeDelta: {x: 416, y: 420}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1758148430
@@ -15604,6 +15630,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1765772712
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15705,14 +15732,6 @@ PrefabInstance:
     - target: {fileID: 289805705971424595, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
       propertyPath: m_Name
       value: MRTK NeonXR Variant
-      objectReference: {fileID: 0}
-    - target: {fileID: 3695001591799241782, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
-      propertyPath: rayVisible
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6919785960073641718, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
-      propertyPath: simulationEnabled
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
@@ -16670,6 +16689,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1866063968
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -16935,6 +16955,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1911685613
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -18238,6 +18259,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &2048745505
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -18309,6 +18331,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &2057658238
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -18535,6 +18558,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &2061547942
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -18997,6 +19021,7 @@ MonoBehaviour:
   outlineThickness: 2
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &2096697131
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -19704,6 +19729,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &2140436531
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -19775,6 +19801,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &2143193923
 CanvasRenderer:
   m_ObjectHideFlags: 0

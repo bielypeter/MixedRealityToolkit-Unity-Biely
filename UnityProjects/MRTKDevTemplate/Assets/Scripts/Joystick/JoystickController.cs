@@ -246,6 +246,23 @@ namespace MixedReality.Toolkit.Examples.Demos
             ApplyHighlight();
         }
 
+        /// <summary>
+        /// Takes manual control of the knob while keeping the lock, so leaving the override resumes it.
+        /// Unlike <see cref="BeginHold"/> the lock survives; <see cref="BeginSteer"/> puts it back.
+        /// </summary>
+        public void BeginOverride()
+        {
+            if (!IsLocked)
+            {
+                return;
+            }
+            IsHeld = true;
+            IsSteering = false;
+            knobVelocity = Vector2.zero;
+            engageProgress = 0f;
+            ApplyHighlight();
+        }
+
         /// <summary>Moves the held knob towards a point given in the base's local space.</summary>
         public void UpdateHold(Vector2 localPoint)
         {
@@ -310,6 +327,7 @@ namespace MixedReality.Toolkit.Examples.Demos
                 return;
             }
             IsSteering = true;
+            IsHeld = false; // resuming a steer out of an override drops the manual hold
             knobVelocity = Vector2.zero;
             engageProgress = 0f;
             ApplyHighlight();

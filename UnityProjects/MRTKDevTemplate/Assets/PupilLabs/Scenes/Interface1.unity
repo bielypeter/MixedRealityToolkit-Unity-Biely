@@ -1410,6 +1410,7 @@ MonoBehaviour:
   outlineThickness: 1
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &107765255
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1481,6 +1482,7 @@ MonoBehaviour:
   outlineThickness: 2.5
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &131694422
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4868,6 +4870,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &744085005
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4948,6 +4951,7 @@ MonoBehaviour:
   maxValue: {x: 100, y: 100}
   idleColor: {r: 0.9098039, g: 0.91764706, b: 0.9490196, a: 1}
   activeColor: {r: 0.49, g: 0.61, b: 1, a: 1}
+  lockedColor: {r: 0.49, g: 0.61, b: 1, a: 0.75}
   onValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -4968,6 +4972,21 @@ MonoBehaviour:
   releaseMargin: 0.05
   releaseDelay: 0.25
   smoothing: 0.06
+  lockRing: {fileID: 0}
+  lockMarker: {fileID: 0}
+  lockDwell: 0.2
+  lockMode: 0
+  steerEngageDwell: 0.2
+  unlockBackDepth: 0.5
+  overrideRadius: 0.25
+  ringIdleColor: {r: 1, g: 1, b: 1, a: 0.12}
+  ringLockedColor: {r: 0.49, g: 0.61, b: 1, a: 0.55}
+  stopButton: {fileID: 0}
+  stopHighlight: {fileID: 0}
+  stopDwell: 0.4
+  stopIdleColor: {r: 0.13, g: 0.14, b: 0.16, a: 0.18}
+  stopReadyColor: {r: 1, g: 0.42, b: 0.42, a: 0.35}
+  stopActiveColor: {r: 1, g: 0.42, b: 0.42, a: 0.9}
 --- !u!114 &766732062
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4993,6 +5012,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &766732063
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10238,7 +10258,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.001, y: 1.2}
+  m_AnchoredPosition: {x: -0.001, y: 1.3}
   m_SizeDelta: {x: 340, y: 344}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!82 &1351537950 stripped
@@ -12029,7 +12049,11 @@ MonoBehaviour:
   disableBleWhileSimulating: 1
   recordSession: 1
   overrideEyeHeight: 1
-  seatedEyeHeight: 1.2
+  seatedEyeHeight: 1.6
+  seatUserOnStart: 1
+  pinEyeHeight: 1
+  panelAtEyeHeight: 1
+  panelDropBelowEye: 0.2
   panel: {fileID: 0}
   keepPanelScenePose: 1
   forceOpaqueCamera: 1
@@ -12175,6 +12199,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &1451470455
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13956,14 +13981,6 @@ PrefabInstance:
     - target: {fileID: 289805705971424595, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
       propertyPath: m_Name
       value: MRTK NeonXR Variant
-      objectReference: {fileID: 0}
-    - target: {fileID: 3695001591799241782, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
-      propertyPath: rayVisible
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6919785960073641718, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
-      propertyPath: simulationEnabled
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
@@ -17238,6 +17255,7 @@ MonoBehaviour:
   outlineThickness: 0
   edgeSoftness: 0.6
   cornerSegments: 16
+  topHalf: 0
 --- !u!222 &2125923250
 CanvasRenderer:
   m_ObjectHideFlags: 0

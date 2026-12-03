@@ -37,6 +37,12 @@ namespace MixedReality.Toolkit.Examples.Demos
 
             /// <summary>Only the forward speed is locked; the joystick then steers it sideways.</summary>
             ForwardWithSteering,
+
+            /// <summary>
+            /// Like <see cref="ForwardWithSteering"/>, but the middle hands over manual control instead of
+            /// dropping the lock; leaving the middle resumes the locked speed.
+            /// </summary>
+            ForwardWithOverride,
         }
 
         [SerializeField]
@@ -90,6 +96,12 @@ namespace MixedReality.Toolkit.Examples.Demos
         [Range(0f, 1f)]
         [Tooltip("Forward lock: how far below the center (fraction of the knob travel) the gaze must go while steering to drop the lock.")]
         private float unlockBackDepth = 0.5f;
+
+        [SerializeField]
+        [Range(0f, 1f)]
+        [Tooltip("Override lock: radius around the center (fraction of the knob travel) that hands over manual "
+               + "control. Everything below the center line is manual too.")]
+        private float overrideRadius = 0.25f;
 
         [SerializeField]
         private Color ringIdleColor = new Color(1f, 1f, 1f, 0.12f);
@@ -173,7 +185,7 @@ namespace MixedReality.Toolkit.Examples.Demos
 
             if (!holding)
             {
-                bool steerLock = lockMode == LockMode.ForwardWithSteering && joystick.IsLocked;
+                bool steerLock = IsForwardLock && joystick.IsLocked;
                 float dwell = steerLock ? steerEngageDwell : engageDwell;
                 if (distance <= radius && !joystick.IsHeld)
                 {
@@ -235,17 +247,47 @@ namespace MixedReality.Toolkit.Examples.Demos
             RefreshLockVisuals();
         }
 
+        /// <summary>Both modes that lock only the forward speed and steer it afterwards.</summary>
+        private bool IsForwardLock =>
+            lockMode == LockMode.ForwardWithSteering || lockMode == LockMode.ForwardWithOverride;
+
+        /// <summary>
+        /// Where a steered lock gives way: the middle for an override lock, deep reverse for a plain
+        /// forward lock. <paramref name="stick"/> is a position on the unit circle.
+        /// </summary>
+        private bool InDropZone(Vector2 stick) =>
+            lockMode == LockMode.ForwardWithOverride
+                ? stick.y <= 0f || stick.magnitude <= overrideRadius
+                : stick.y <= -unlockBackDepth;
+
         private void HoldAt(Vector2 point)
         {
             if (joystick.IsSteering)
             {
-                if (joystick.LocalToStick(point).y > -unlockBackDepth)
+                if (!InDropZone(joystick.LocalToStick(point)))
                 {
                     joystick.UpdateSteer(point);
                     return;
                 }
-                // Deep into reverse: drop the lock and hand the stick over to normal holding.
-                joystick.BeginHold();
+                // Into the middle: an override lock keeps it for later, a plain forward lock drops it.
+                if (lockMode == LockMode.ForwardWithOverride)
+                {
+                    joystick.BeginOverride();
+                }
+                else
+                {
+                    joystick.BeginHold();
+                }
+            }
+            else if (lockMode == LockMode.ForwardWithOverride && joystick.IsLocked && joystick.IsHeld)
+            {
+                // Overriding: leaving the middle puts the lock back, at its original speed.
+                if (!InDropZone(joystick.LocalToStick(point)))
+                {
+                    joystick.BeginSteer();
+                    joystick.UpdateSteer(point);
+                    return;
+                }
             }
             joystick.UpdateHold(point);
         }
@@ -269,7 +311,7 @@ namespace MixedReality.Toolkit.Examples.Demos
         private void TryLock()
         {
             Vector2 input = joystick.StickInput;
-            if (lockMode == LockMode.ForwardWithSteering)
+            if (IsForwardLock)
             {
                 // Only the forward speed; while steering a lock, keep its speed rather than the steered one.
                 input = new Vector2(0f, joystick.IsSteering ? joystick.LockedInput.y : Mathf.Max(0f, input.y));

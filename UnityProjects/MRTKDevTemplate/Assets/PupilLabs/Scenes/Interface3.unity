@@ -12387,7 +12387,7 @@ MonoBehaviour:
   disableBleWhileSimulating: 1
   recordSession: 1
   overrideEyeHeight: 1
-  seatedEyeHeight: 1.2
+  seatedEyeHeight: 1.6
   panel: {fileID: 0}
   keepPanelScenePose: 1
   forceOpaqueCamera: 1
@@ -14512,14 +14512,6 @@ PrefabInstance:
     - target: {fileID: 289805705971424595, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
       propertyPath: m_Name
       value: MRTK NeonXR Variant
-      objectReference: {fileID: 0}
-    - target: {fileID: 3695001591799241782, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
-      propertyPath: rayVisible
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6919785960073641718, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}
-      propertyPath: simulationEnabled
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9272c676bfeb257429afdd18b7c0f981, type: 3}

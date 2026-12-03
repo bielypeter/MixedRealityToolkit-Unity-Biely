@@ -100,7 +100,7 @@ namespace MixedReality.Toolkit.Examples.Demos
         [SerializeField]
         [Min(0f)]
         [Tooltip("Seconds the gaze must stay on an arrow before it starts moving the value.")]
-        private float engageDwell = 0.4f;
+        private float engageDwell = 0.2f;
 
         [SerializeField]
         [Min(0f)]
@@ -110,12 +110,12 @@ namespace MixedReality.Toolkit.Examples.Demos
         [SerializeField]
         [Min(0f)]
         [Tooltip("Seconds the gaze must stay on a locked square to unlock it.")]
-        private float lockDwell = 0.35f;
+        private float lockDwell = 0.2f;
 
         [SerializeField]
         [Min(0f)]
         [Tooltip("Seconds the gaze must stay on the stop button to stop the locked movement.")]
-        private float stopDwell = 0.4f;
+        private float stopDwell = 0f;
 
         [SerializeField]
         [Min(0f)]

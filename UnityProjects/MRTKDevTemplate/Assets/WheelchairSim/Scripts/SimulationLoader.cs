@@ -37,7 +37,28 @@ namespace WheelchairSim
         private bool overrideEyeHeight = true;
 
         [SerializeField, Range(0.8f, 1.8f)]
-        private float seatedEyeHeight = 1.2f;
+        private float seatedEyeHeight = 1.6f;
+
+        [Tooltip("Move AND turn the rig at start so the headset ends up exactly on the chair's SeatMount. Without it " +
+                 "the headset's real offset and facing relative to the room origin are added on top of the seat, " +
+                 "which puts the user beside the chair and pointing some arbitrary way.")]
+        [SerializeField]
+        private bool seatUserOnStart = true;
+
+        [Tooltip("Put the eyes exactly Seated Eye Height above the seat, instead of wherever the headset reports. " +
+                 "Floor tracking measures from the real floor, so a standing or differently-seated tester ends up " +
+                 "floating above the chair.")]
+        [SerializeField]
+        private bool pinEyeHeight = true;
+
+        [Tooltip("Lower the interface panel to the user's measured eye height instead of the authored 1.2 m, so it " +
+                 "sits in front of the face whatever height the headset reports.")]
+        [SerializeField]
+        private bool panelAtEyeHeight = true;
+
+        [Tooltip("How far below eye level the panel centre sits, so it doesn't cover the view ahead.")]
+        [SerializeField, Range(0f, 0.6f)]
+        private float panelDropBelowEye = 0.2f;
 
         [Tooltip("Interface panel to mount on the chair. Empty = the canvas of the JoystickController / GazeArrowPad / GazeSpeedPad in this scene.")]
         [SerializeField]
@@ -147,6 +168,16 @@ namespace WheelchairSim
                 ApplySeatedEyeHeight(origin);
             }
 
+            if (seatUserOnStart)
+            {
+                SeatUser();
+            }
+
+            if (panelAtEyeHeight)
+            {
+                LowerPanelToEyeHeight(panelTarget);
+            }
+
             if (forceOpaqueCamera)
             {
                 Camera cam = Camera.main;
@@ -186,6 +217,76 @@ namespace WheelchairSim
                 Transform offset = origin.CameraFloorOffsetObject.transform;
                 offset.localPosition = new Vector3(offset.localPosition.x, seatedEyeHeight, offset.localPosition.z);
             }
+        }
+
+        /// <summary>
+        /// Puts the headset on the chair's <see cref="SimulatedWheelchair.SeatMount"/>: turns the rig so the user's
+        /// facing becomes the chair's forward, then slides it so the head is over the seat. Public so a button can
+        /// re-seat the user mid-session.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="MountRig"/> only parents the rig; the headset pose is still measured from the room origin the
+        /// PICO established, so both the user's distance from that origin and their facing leak through. Height is
+        /// left as tracked, so with floor tracking the user keeps their real (seated) eye height.
+        /// </remarks>
+        public void SeatUser()
+        {
+            XROrigin origin = FindObjectOfType<XROrigin>();
+            if (origin == null || Chair == null || origin.transform.parent != Chair.SeatMount)
+            {
+                return;
+            }
+
+            Camera cam = origin.Camera != null ? origin.Camera : Camera.main;
+            if (cam == null)
+            {
+                Debug.LogWarning("[SimulationLoader] No camera to seat.");
+                return;
+            }
+
+            Transform seat = Chair.SeatMount;
+            Vector3 before = seat.InverseTransformPoint(cam.transform.position);
+
+            // Turn first: rotating about the seat moves the head too, so the slide has to be measured afterwards.
+            float yawError = Mathf.DeltaAngle(cam.transform.eulerAngles.y, seat.eulerAngles.y);
+            origin.transform.RotateAround(seat.position, Vector3.up, yawError);
+
+            // A shift of the rig moves the camera by the same amount, whatever the rig's own rotation.
+            Vector3 camInSeat = seat.InverseTransformPoint(cam.transform.position);
+            Vector3 rig = origin.transform.localPosition;
+
+            // The rig only turns about up, so a change in its local Y moves the eyes by the same amount.
+            float heightFix = pinEyeHeight ? seatedEyeHeight - camInSeat.y : 0f;
+            origin.transform.localPosition =
+                new Vector3(rig.x - camInSeat.x, rig.y + heightFix, rig.z - camInSeat.z);
+
+            Debug.Log($"[SimulationLoader] Seated: tracking={origin.CurrentTrackingOriginMode}, " +
+                      $"head was {before:F2} from the seat facing {yawError:F0} deg off, " +
+                      $"tracked eye height {camInSeat.y:F2} m -> {seatedEyeHeight:F2} m (fix {heightFix:F2}), " +
+                      $"now {seat.InverseTransformPoint(cam.transform.position):F2}.");
+        }
+
+        /// <summary>
+        /// Drops the panel to the height the headset actually reports, so it sits in front of the face rather than at
+        /// the authored 1.2 m. Keeps its horizontal place on the chair, so it still rides along.
+        /// </summary>
+        private void LowerPanelToEyeHeight(Transform panelTarget)
+        {
+            if (panelTarget == null)
+            {
+                return;
+            }
+
+            Camera cam = Camera.main;
+            if (cam == null)
+            {
+                return;
+            }
+
+            Vector3 p = panelTarget.position;
+            panelTarget.position = new Vector3(p.x, cam.transform.position.y - panelDropBelowEye, p.z);
+            Debug.Log($"[SimulationLoader] Panel height {p.y:F2} -> {panelTarget.position.y:F2} " +
+                      $"(eye {cam.transform.position.y:F2}).");
         }
 
         private static void MountPanel(Transform target, Transform mount, Vector3 localPosition, Quaternion localRotation)

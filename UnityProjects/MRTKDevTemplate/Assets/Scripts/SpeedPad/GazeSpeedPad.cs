@@ -117,19 +117,19 @@ namespace MixedReality.Toolkit.Examples.Demos
 
         [SerializeField, Min(0f)]
         [Tooltip("Seconds on a speed option before it is selected.")]
-        private float optionDwell = 0.3f;
+        private float optionDwell = 0.2f;
 
         [SerializeField, Min(0f)]
         [Tooltip("Seconds on the stop button before the chair stops.")]
-        private float stopDwell = 0.4f;
+        private float stopDwell = 0f;
 
         [SerializeField, Min(0f)]
         [Tooltip("Seconds on a steer arrow before it starts steering.")]
-        private float steerDwell = 0.25f;
+        private float steerDwell = 0.2f;
 
         [SerializeField, Min(0f)]
         [Tooltip("Seconds on a rotate arrow before it starts rotating.")]
-        private float rotateDwell = 0.4f;
+        private float rotateDwell = 0.2f;
 
         [SerializeField, Min(0f)]
         [Tooltip("Seconds the gaze may leave a held steer/rotate arrow (blinks, saccades) before it releases.")]
