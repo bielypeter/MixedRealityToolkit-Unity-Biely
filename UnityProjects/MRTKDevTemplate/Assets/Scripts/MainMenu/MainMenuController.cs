@@ -4,7 +4,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using WheelchairSim;
 
 namespace MixedReality.Toolkit.Examples.Demos
 {
@@ -33,8 +32,6 @@ namespace MixedReality.Toolkit.Examples.Demos
         private MenuRow[] rows;
         private bool loading;
 
-        private static bool Simulate => SimulationLoader.SimulateOverride ?? true;
-
         private void Awake()
         {
             rows = GetComponentsInChildren<MenuRow>(true);
@@ -48,9 +45,12 @@ namespace MixedReality.Toolkit.Examples.Demos
                 row.SetConfirmVisible(false);
             }
 
-            // The menu always decides the mode, so interfaces opened from it follow the label shown here.
-            SimulationLoader.SimulateOverride = Simulate;
-            RefreshModeLabel();
+            // The app drives the real chair only, so there is nothing to switch: hide the mode row.
+            // The layout group skips inactive children, so this leaves no gap.
+            if (modeRow != null)
+            {
+                modeRow.gameObject.SetActive(false);
+            }
             SetStatus(string.Empty);
         }
 
@@ -88,15 +88,11 @@ namespace MixedReality.Toolkit.Examples.Demos
         }
 
         /// <summary>
-        /// Switches between the simulated chair (virtual apartment) and the real chair (BLE), then reloads the menu
-        /// so its backdrop matches.
+        /// Kept so the mode row's serialized On Confirmed call still resolves; the app is real-chair only,
+        /// the row is hidden in <c>Awake</c> and this does nothing.
         /// </summary>
         public void ToggleSimulation()
         {
-            SimulationLoader.SimulateOverride = !Simulate;
-            RefreshModeLabel();
-            // Not gameObject.scene: in simulation the panel is mounted on the chair inside the sim scene.
-            Load(SceneManager.GetActiveScene().name);
         }
 
         public void Load(string sceneName)
@@ -133,14 +129,6 @@ namespace MixedReality.Toolkit.Examples.Demos
             else
             {
                 row.OnConfirmed.Invoke();
-            }
-        }
-
-        private void RefreshModeLabel()
-        {
-            if (modeRow != null)
-            {
-                modeRow.LabelText = Simulate ? "Mode: Simulation" : "Mode: Real wheelchair";
             }
         }
 

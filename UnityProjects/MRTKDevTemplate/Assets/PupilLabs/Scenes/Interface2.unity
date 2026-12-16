@@ -13155,7 +13155,7 @@ MonoBehaviour:
   seatUserOnStart: 1
   pinEyeHeight: 1
   panelAtEyeHeight: 1
-  panelDropBelowEye: 0.2
+  panelDropBelowEye: 0.1
   panel: {fileID: 0}
   keepPanelScenePose: 1
   forceOpaqueCamera: 1

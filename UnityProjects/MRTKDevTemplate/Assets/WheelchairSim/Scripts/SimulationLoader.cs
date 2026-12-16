@@ -1,6 +1,7 @@
 using System.Collections;
 using MixedReality.Toolkit;
 using MixedReality.Toolkit.Examples.Demos;
+using PupilLabs.PICO;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -58,7 +59,11 @@ namespace WheelchairSim
 
         [Tooltip("How far below eye level the panel centre sits, so it doesn't cover the view ahead.")]
         [SerializeField, Range(0f, 0.6f)]
-        private float panelDropBelowEye = 0.2f;
+        private float panelDropBelowEye = 0.1f;
+
+        [Tooltip("Real chair: the panel turns and travels with the wearer. Off = placed once at start, then static (the menu).")]
+        [SerializeField]
+        private bool panelFollowsHead = true;
 
         [Tooltip("Interface panel to mount on the chair. Empty = the canvas of the JoystickController / GazeArrowPad / GazeSpeedPad in this scene.")]
         [SerializeField]
@@ -97,10 +102,8 @@ namespace WheelchairSim
 
         private void Awake()
         {
-            if (SimulateOverride.HasValue)
-            {
-                simulate = SimulateOverride.Value;
-            }
+            // The app drives the real chair only; the simulation below is kept for reference but never runs.
+            simulate = false;
 
             if (simulate && disableBleWhileSimulating)
             {
@@ -110,17 +113,28 @@ namespace WheelchairSim
                     ble.enabled = false;
                 }
             }
+
+            // Both loggers decide in OnEnable whether to open a file, so this has to be set before them —
+            // and before the mode branch in Start, or a real run would keep the static default (true) and
+            // the menu would log its own backdrop.
+            SimSession.Recording = recordSession;
         }
 
         private IEnumerator Start()
         {
+            Transform panelTarget = panel != null ? panel : FindInterfacePanel();
+
+            ApplySeeThrough();
+
             if (!simulate)
             {
+                // No virtual chair to mount the panel on, and the real one drives away from the
+                // tracking origin, so the headset carries it instead.
+                yield return null; // the camera and its tracked pose are ready after the first frame
+                PlacePanel(panelTarget);
+                AttachRealChairExtras(panelTarget);
                 yield break;
             }
-
-            // Before the sim scene loads: its logger decides in OnEnable whether to open a file.
-            SimSession.Recording = recordSession;
 
             if (!SceneManager.GetSceneByName(simSceneName).isLoaded)
             {
@@ -140,7 +154,6 @@ namespace WheelchairSim
                 yield break;
             }
 
-            Transform panelTarget = panel != null ? panel : FindInterfacePanel();
             XROrigin origin = FindObjectOfType<XROrigin>();
 
             // The panel's pose relative to the rig as placed in the scene, taken before the rig is moved onto the chair.
@@ -287,6 +300,66 @@ namespace WheelchairSim
             panelTarget.position = new Vector3(p.x, cam.transform.position.y - panelDropBelowEye, p.z);
             Debug.Log($"[SimulationLoader] Panel height {p.y:F2} -> {panelTarget.position.y:F2} " +
                       $"(eye {cam.transform.position.y:F2}).");
+        }
+
+        /// <summary>
+        /// Adds the pieces a real run needs, so no scene has to carry them: the connection status on the
+        /// panel, and the run log. Both sit on this object, next to <c>TestBle</c> and the bridge.
+        /// </summary>
+        private void AttachRealChairExtras(Transform panelTarget)
+        {
+            TestBle ble = GetComponent<TestBle>();
+            if (ble != null && panelTarget is RectTransform panelRect)
+            {
+                gameObject.AddComponent<BleStatusLabel>().Attach(ble, panelRect);
+            }
+
+            if (GetComponent<WheelchairBridge>() != null && GetComponent<RealRunLogger>() == null)
+            {
+                gameObject.AddComponent<RealRunLogger>();
+            }
+        }
+
+        /// <summary>
+        /// Real chair: show the room through the cameras. Simulation: hide it behind the apartment.
+        /// </summary>
+        private void ApplySeeThrough()
+        {
+            // Lives on the DontDestroyOnLoad ServiceLocator and is inactive until that activates its
+            // children, which can be after this runs (execution order -100), so include inactive.
+            PXRSeeThroughManager seeThrough = FindObjectOfType<PXRSeeThroughManager>(true);
+            if (seeThrough == null)
+            {
+                Debug.LogWarning("[SimulationLoader] No PXRSeeThroughManager; passthrough left as it is.");
+                return;
+            }
+            seeThrough.EnableSeeThrough(!simulate);
+        }
+
+        /// <summary>
+        /// Puts the panel in front of the wearer, for the real chair: there is no virtual seat to mount it
+        /// to, and a panel left at the tracking origin is lost as soon as the chair drives off.
+        /// </summary>
+        private void PlacePanel(Transform target)
+        {
+            if (target == null)
+            {
+                Debug.LogWarning("[SimulationLoader] No interface panel found; it will stay where it is.");
+                return;
+            }
+
+            if (Camera.main == null)
+            {
+                Debug.LogWarning("[SimulationLoader] No camera to place the panel against.");
+                return;
+            }
+
+            // The panel is a root object, so its local position is its authored world pose; keep the
+            // per-scene distance in front (0.55 in the interfaces, 0.7 in the menu).
+            float forward = target.localPosition.z;
+            target.gameObject.AddComponent<PanelAnchor>().Place(panelDropBelowEye, forward, panelFollowsHead);
+            Debug.Log($"[SimulationLoader] Panel placed {forward:F2} m ahead, {panelDropBelowEye:F2} m below eye level, " +
+                      $"{(panelFollowsHead ? "following the wearer" : "static")}.");
         }
 
         private static void MountPanel(Transform target, Transform mount, Vector3 localPosition, Quaternion localRotation)

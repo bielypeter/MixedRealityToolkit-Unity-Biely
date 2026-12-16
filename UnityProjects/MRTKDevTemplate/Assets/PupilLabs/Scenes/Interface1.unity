@@ -10258,7 +10258,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.001, y: 1.3}
+  m_AnchoredPosition: {x: -0.001, y: 1.6}
   m_SizeDelta: {x: 340, y: 344}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!82 &1351537950 stripped
@@ -12053,7 +12053,7 @@ MonoBehaviour:
   seatUserOnStart: 1
   pinEyeHeight: 1
   panelAtEyeHeight: 1
-  panelDropBelowEye: 0.2
+  panelDropBelowEye: 0.1
   panel: {fileID: 0}
   keepPanelScenePose: 1
   forceOpaqueCamera: 1
@@ -12085,6 +12085,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 548ec88c9beecf345be508b173b6de63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  deviceName: R1D78FEFE
+  permissionTimeout: 30
 --- !u!4 &1402212490
 Transform:
   m_ObjectHideFlags: 0
