@@ -20,12 +20,11 @@ namespace WheelchairSim
     {
         private const string Header = "t,cmdX,cmdY,interface,ble";
 
-        [Tooltip("Seconds between rows (0.05 = 20 Hz, the same rate TestBle sends to the chair).")]
+        [Tooltip("Seconds between rows (0.05 = 20 Hz, the same rate ChairLink sends to the chair).")]
         [SerializeField, Min(0.005f)]
         private float sampleInterval = 0.05f;
 
         private WheelchairBridge bridge;
-        private TestBle ble;
         private StreamWriter writer;
         private float startTime;
         private float sampleTimer;
@@ -36,7 +35,6 @@ namespace WheelchairSim
         private void OnEnable()
         {
             bridge = GetComponent<WheelchairBridge>();
-            ble = GetComponent<TestBle>();
             Open();
         }
 
@@ -89,7 +87,7 @@ namespace WheelchairSim
                 sampleTimer %= sampleInterval;
                 writer.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0:F3},{1},{2},{3},{4}",
                     Time.time - startTime, bridge.LastX, bridge.LastY, SimSession.InterfaceName,
-                    ble != null ? ble.Status.ToString() : string.Empty));
+                    ChairLink.Instance != null ? ChairLink.Instance.Status.ToString() : string.Empty));
             }
 
             flushTimer += Time.deltaTime;

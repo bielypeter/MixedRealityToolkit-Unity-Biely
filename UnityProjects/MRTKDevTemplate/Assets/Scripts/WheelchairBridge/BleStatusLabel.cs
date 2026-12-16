@@ -7,8 +7,8 @@ using UnityEngine;
 namespace MixedReality.Toolkit.Examples.Demos
 {
     /// <summary>
-    /// Shows how the connection to the real chair is going, on the interface panel itself.
-    /// Added at runtime by <c>SimulationLoader</c> so no scene has to carry a label.
+    /// Shows how the connection to the real chair is going, and the bytes being sent, on the panel itself
+    /// (interfaces and the main menu). Added at runtime by <c>SimulationLoader</c> so no scene has to carry a label.
     /// </summary>
     /// <remarks>
     /// Builds its text at runtime the same way <see cref="GazeReturnToMenu"/> does, so it inherits the panel's
@@ -20,14 +20,14 @@ namespace MixedReality.Toolkit.Examples.Demos
         private static readonly Color BusyColor = new Color(0.95f, 0.85f, 0.5f, 1f);
         private static readonly Color BadColor = new Color(0.95f, 0.55f, 0.55f, 1f);
 
-        private TestBle ble;
+        private ChairLink link;
         private TMP_Text text;
 
-        /// <summary>Builds the label under <paramref name="panel"/> and follows <paramref name="source"/>.</summary>
-        public void Attach(TestBle source, RectTransform panel)
+        /// <summary>Builds the label under <paramref name="panel"/> and follows <see cref="ChairLink"/>.</summary>
+        public void Attach(RectTransform panel)
         {
-            ble = source;
-            if (panel == null || ble == null)
+            link = ChairLink.Instance;
+            if (panel == null || link == null)
             {
                 return;
             }
@@ -48,15 +48,15 @@ namespace MixedReality.Toolkit.Examples.Demos
             text.alignment = TextAlignmentOptions.Center;
             text.raycastTarget = false;
 
-            Apply(ble.Status, ble.StatusMessage);
-            ble.StatusChanged += Apply;
+            Apply(link.Status, link.StatusMessage);
+            link.StatusChanged += Apply;
         }
 
         private void OnDestroy()
         {
-            if (ble != null)
+            if (link != null)
             {
-                ble.StatusChanged -= Apply;
+                link.StatusChanged -= Apply;
             }
         }
 
@@ -75,6 +75,7 @@ namespace MixedReality.Toolkit.Examples.Demos
                     break;
                 case BleStatus.PermissionsDenied:
                 case BleStatus.NoAdapter:
+                case BleStatus.Lost:
                 case BleStatus.Failed:
                     text.color = BadColor;
                     break;

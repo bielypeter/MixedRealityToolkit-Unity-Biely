@@ -8,7 +8,7 @@ namespace MixedReality.Toolkit.Examples.Build
     /// <summary>
     /// Declares <c>ACCESS_FINE_LOCATION</c> in the built Android manifest.
     /// <para>
-    /// <c>TestBle</c> asks for it at runtime, but nothing declares it: the Bluetooth permissions come from
+    /// <c>ChairLink</c> asks for it at runtime, but nothing declares it: the Bluetooth permissions come from
     /// <c>simpledroidbridge-release.aar</c>, which only declares the <c>BLUETOOTH*</c> ones. An undeclared
     /// permission is auto-denied with no dialog, and because <c>BLUETOOTH_SCAN</c> is declared without
     /// <c>neverForLocation</c>, Android 12+ then withholds every scan result — so the chair is never found.

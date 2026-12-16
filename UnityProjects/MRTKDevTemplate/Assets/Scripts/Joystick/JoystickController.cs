@@ -247,8 +247,8 @@ namespace MixedReality.Toolkit.Examples.Demos
         }
 
         /// <summary>
-        /// Takes manual control of the knob while keeping the lock, so leaving the override resumes it.
-        /// Unlike <see cref="BeginHold"/> the lock survives; <see cref="BeginSteer"/> puts it back.
+        /// Takes full manual control of the knob while keeping the lock, so releasing it (<see cref="EndHold"/>)
+        /// resumes the locked position. Unlike <see cref="BeginHold"/> the lock survives.
         /// </summary>
         public void BeginOverride()
         {
@@ -327,7 +327,7 @@ namespace MixedReality.Toolkit.Examples.Demos
                 return;
             }
             IsSteering = true;
-            IsHeld = false; // resuming a steer out of an override drops the manual hold
+            IsHeld = false; // steering and holding never overlap
             knobVelocity = Vector2.zero;
             engageProgress = 0f;
             ApplyHighlight();

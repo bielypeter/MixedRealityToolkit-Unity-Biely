@@ -107,7 +107,7 @@ namespace WheelchairSim
 
             if (simulate && disableBleWhileSimulating)
             {
-                // Disabled before its Start runs, so it never starts scanning for the chair.
+                // Disabled so the interface never reaches the real chair (ChairLink then holds it at neutral).
                 foreach (TestBle ble in FindObjectsOfType<TestBle>())
                 {
                     ble.enabled = false;
@@ -304,14 +304,14 @@ namespace WheelchairSim
 
         /// <summary>
         /// Adds the pieces a real run needs, so no scene has to carry them: the connection status on the
-        /// panel, and the run log. Both sit on this object, next to <c>TestBle</c> and the bridge.
+        /// panel (the menu's too, so you can see the chair is connected before picking an interface), and in
+        /// interfaces the run log. Both sit on this object, next to <c>TestBle</c> and the bridge.
         /// </summary>
         private void AttachRealChairExtras(Transform panelTarget)
         {
-            TestBle ble = GetComponent<TestBle>();
-            if (ble != null && panelTarget is RectTransform panelRect)
+            if (ChairLink.Instance != null && panelTarget is RectTransform panelRect)
             {
-                gameObject.AddComponent<BleStatusLabel>().Attach(ble, panelRect);
+                gameObject.AddComponent<BleStatusLabel>().Attach(panelRect);
             }
 
             if (GetComponent<WheelchairBridge>() != null && GetComponent<RealRunLogger>() == null)

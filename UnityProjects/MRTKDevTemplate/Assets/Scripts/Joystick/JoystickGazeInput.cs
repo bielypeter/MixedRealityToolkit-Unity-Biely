@@ -25,6 +25,12 @@ namespace MixedReality.Toolkit.Examples.Demos
     /// joystick (a short dwell) then steers sideways while that speed is kept; looking deep into its backward half
     /// drops the lock and the stick is held normally again. The stop button also clears it.
     /// </para>
+    /// <para>
+    /// With <see cref="LockMode.ForwardWithOverride"/> the ring also locks only the forward speed, but looking back
+    /// at the joystick (a short dwell) hands over full manual control, anywhere on it and reverse included, while the
+    /// lock waits in the background. Looking away from the joystick, or into the ring, resumes the locked speed.
+    /// Nothing on the joystick clears that lock; only the stop button does.
+    /// </para>
     /// </remarks>
     [RequireComponent(typeof(JoystickController))]
     [AddComponentMenu("MRTK/Examples/Joystick Gaze Input")]
@@ -39,8 +45,8 @@ namespace MixedReality.Toolkit.Examples.Demos
             ForwardWithSteering,
 
             /// <summary>
-            /// Like <see cref="ForwardWithSteering"/>, but the middle hands over manual control instead of
-            /// dropping the lock; leaving the middle resumes the locked speed.
+            /// Only the forward speed is locked; the joystick then overrides it with full manual control, and
+            /// leaving the joystick (or looking into the ring) resumes the lock. Only the stop button clears it.
             /// </summary>
             ForwardWithOverride,
         }
@@ -89,19 +95,13 @@ namespace MixedReality.Toolkit.Examples.Demos
 
         [SerializeField]
         [Min(0f)]
-        [Tooltip("Forward lock: seconds on the joystick before it starts steering the lock.")]
+        [Tooltip("Forward lock: seconds on the joystick before it starts steering (or, for an override lock, overriding) the lock.")]
         private float steerEngageDwell = 0.2f;
 
         [SerializeField]
         [Range(0f, 1f)]
-        [Tooltip("Forward lock: how far below the center (fraction of the knob travel) the gaze must go while steering to drop the lock.")]
+        [Tooltip("Forward lock with steering: how far below the center (fraction of the knob travel) the gaze must go while steering to drop the lock.")]
         private float unlockBackDepth = 0.5f;
-
-        [SerializeField]
-        [Range(0f, 1f)]
-        [Tooltip("Override lock: radius around the center (fraction of the knob travel) that hands over manual "
-               + "control. Everything below the center line is manual too.")]
-        private float overrideRadius = 0.25f;
 
         [SerializeField]
         private Color ringIdleColor = new Color(1f, 1f, 1f, 0.12f);
@@ -198,7 +198,11 @@ namespace MixedReality.Toolkit.Examples.Demos
                         outsideTimer = 0f;
                         lockTimer = 0f;
                         smoothedPoint = point;
-                        if (steerLock)
+                        if (steerLock && lockMode == LockMode.ForwardWithOverride)
+                        {
+                            joystick.BeginOverride(); // full manual control; the lock waits
+                        }
+                        else if (steerLock)
                         {
                             joystick.BeginSteer(); // keeps the locked forward speed
                         }
@@ -251,43 +255,18 @@ namespace MixedReality.Toolkit.Examples.Demos
         private bool IsForwardLock =>
             lockMode == LockMode.ForwardWithSteering || lockMode == LockMode.ForwardWithOverride;
 
-        /// <summary>
-        /// Where a steered lock gives way: the middle for an override lock, deep reverse for a plain
-        /// forward lock. <paramref name="stick"/> is a position on the unit circle.
-        /// </summary>
-        private bool InDropZone(Vector2 stick) =>
-            lockMode == LockMode.ForwardWithOverride
-                ? stick.y <= 0f || stick.magnitude <= overrideRadius
-                : stick.y <= -unlockBackDepth;
-
+        // Overriding a lock needs no branch here: the knob is held (lock kept) and simply follows the gaze.
         private void HoldAt(Vector2 point)
         {
             if (joystick.IsSteering)
             {
-                if (!InDropZone(joystick.LocalToStick(point)))
+                // Steering a forward lock: deep into reverse drops it and the stick is held normally again.
+                if (joystick.LocalToStick(point).y > -unlockBackDepth)
                 {
                     joystick.UpdateSteer(point);
                     return;
                 }
-                // Into the middle: an override lock keeps it for later, a plain forward lock drops it.
-                if (lockMode == LockMode.ForwardWithOverride)
-                {
-                    joystick.BeginOverride();
-                }
-                else
-                {
-                    joystick.BeginHold();
-                }
-            }
-            else if (lockMode == LockMode.ForwardWithOverride && joystick.IsLocked && joystick.IsHeld)
-            {
-                // Overriding: leaving the middle puts the lock back, at its original speed.
-                if (!InDropZone(joystick.LocalToStick(point)))
-                {
-                    joystick.BeginSteer();
-                    joystick.UpdateSteer(point);
-                    return;
-                }
+                joystick.BeginHold();
             }
             joystick.UpdateHold(point);
         }
@@ -310,6 +289,13 @@ namespace MixedReality.Toolkit.Examples.Demos
 
         private void TryLock()
         {
+            if (lockMode == LockMode.ForwardWithOverride && joystick.IsLocked)
+            {
+                // Overriding: the ring hands control back to the lock, at its original speed.
+                Release();
+                return;
+            }
+
             Vector2 input = joystick.StickInput;
             if (IsForwardLock)
             {

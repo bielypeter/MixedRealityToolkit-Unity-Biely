@@ -9,24 +9,37 @@ eye-tracking logic. Any interface (ArrowPad, Joystick, …) drives the chair thr
 
 | File | Role |
 |---|---|
-| `Scripts/TestBle.cs` | MonoBehaviour to put in the scene. Connects to the chair and keeps sending the current X/Y. |
+| `Scripts/ChairLink.cs` | The one connection to the chair, created at app launch and kept across scenes. Sends the current X/Y. |
+| `Scripts/TestBle.cs` | MonoBehaviour to put in an interface scene. Passes that interface's X/Y to `ChairLink`. |
 | `Scripts/SimpleBleDevice.cs` | Small C# wrapper: `ScanAndConnectByName`, `WriteCharacteristic`, `ReadCharacteristic`. |
 | `Scripts/SimpleBleNative.cs` | Connects C# to the native SimpleBLE library (`simpleble-c`). |
 | `Scripts/Crc16Modbus.cs` | Adds the CRC16/Modbus checksum the chair controller requires on every packet. |
 | `Plugins/Windows/x64/*.dll` | Native BLE library for the Editor and Windows builds. |
 | `Plugins/Android/**` | Native BLE library plus `simpledroidbridge-release.aar` for the headset (Android). The AAR already declares the `BLUETOOTH*` permissions. |
 
-## How `TestBle` works
+## How `ChairLink` works
 
-1. **Start**
+The app opens **one** connection at launch and keeps it while you switch between the menu and the interfaces.
+It used to be one connection per interface scene, which meant a new 5 s scan and setup after every scene change.
+Unchecked setup packets could then leave the chair ignoring every command while the status said "Connected".
+
+1. **At launch** (`RuntimeInitializeOnLoadMethod`, on a `DontDestroyOnLoad` object):
    - On Android, it asks for permissions (fine location, `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`).
-   - It scans for a device named **`R1D78FEFE`** once per second until it connects. If no chair is found, it keeps scanning in the background without blocking anything.
-2. After connecting, it sends two setup commands: `[242,1,0,1,0,100]` and `[242,8,6,1,0,4]`.
-3. **Every 50 ms** it sends `[242, 8, 40, 2, 0, x, y]` plus the CRC. The values are whatever `SetXY` set last.
-4. **OnDestroy** (also when you leave Play mode) sends `[242,8,7,1,0,4]` and disconnects.
+   - On its own thread, it scans for a device named **`R1D78FEFE`** (`ChairLink.DeviceName`) until it connects.
+2. After connecting it sends two setup commands, `[242,1,0,1,0,100]` and `[242,8,6,1,0,4]`. Each is **retried until the chair accepts it**, up to 10 times. If either still fails, it disconnects and scans again.
+3. **Every 50 ms** it sends `[242, 8, 40, 2, 0, x, y]` plus the CRC.
+   - **10 failed writes in a row** (about 0.5 s) count as a lost link, and it reconnects.
+   - **What it sends:**
+     - The interface's last `SetXY` while one is open; neutral (128/128) in the menu and between scenes.
+     - Neutral whenever the main thread has been silent for 0.5 s, so a frozen app can't keep the chair driving.
+     - **After every (re)connect**, neutral until the interface has asked for a stop once. A lock left over from before a dropout can't start the chair by surprise. The status reads "stop once to start driving".
+4. **Headset off** (`OnApplicationPause`) and **quit** send neutral and `[242,8,7,1,0,4]`, then disconnect. Putting the headset back on reconnects.
 
-Because the last value is sent again every 50 ms, **the chair keeps doing whatever you last set until you set
-something else**. Calling `SetXY` is cheap: it only stores two bytes, so you can call it every frame.
+The status line under the panel (`BleStatusLabel`, also in the menu) shows how far it has got. Once connected it
+shows the bytes actually sent, for example `Connected - X 128  Y 158`. Each real run's CSV (`RealRunLogger`) logs
+the status in its `ble` column.
+
+Calling `SetXY` is cheap: it only stores two bytes, so you can call it every frame.
 
 ### The X/Y convention
 
@@ -45,12 +58,12 @@ Start small (about ±30) and go up from there.
 
 ## Scene setup
 
-1. Create an empty GameObject (for example `Wheelchair BLE`) and add **`TestBle`**. Use only one per scene, because it connects to one chair.
+1. Create an empty GameObject (for example `Wheelchair BLE`) and add **`TestBle`**. Use only one per scene. It doesn't connect anything itself: it hands the scene's commands to `ChairLink`, and holds the chair at neutral when disabled.
 2. Add a bridge component (examples below) that reads your interface and calls `SetXY`.
 3. **In the Editor**, a Windows PC with a Bluetooth adapter can connect to the chair directly in Play mode. Without the chair, nothing breaks; the values just aren't sent anywhere.
-4. **On the headset (Android)**, accept the permission prompt on first launch. If scanning never finds the chair, add `<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />` to the Android manifest. `TestBle` requests this permission at runtime, but the AAR doesn't declare it.
+4. **On the headset (Android)**, accept the permission prompt on first launch. `ChairLink` requests `ACCESS_FINE_LOCATION` at runtime. The AAR doesn't declare it, so `Editor/BleManifestPatcher.cs` adds it to the manifest at build time.
 
-To use a different chair, change the name passed to `ScanAndConnectByName` in `TestBle.Start`.
+To use a different chair, change `ChairLink.DeviceName`.
 
 ## Connecting an interface: the general pattern
 

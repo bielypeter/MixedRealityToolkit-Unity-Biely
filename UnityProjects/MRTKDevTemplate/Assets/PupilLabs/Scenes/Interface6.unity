@@ -4974,7 +4974,6 @@ MonoBehaviour:
   lockMode: 2
   steerEngageDwell: 0.2
   unlockBackDepth: 0.5
-  overrideRadius: 0.25
   stopButton: {fileID: 1659362110}
   stopHighlight: {fileID: 1967444175}
   stopDwell: 0
